@@ -14,7 +14,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.envisionmoviesapp.R
 import com.example.envisionmoviesapp.databinding.ActivityMovieListBinding
 import com.example.envisionmoviesapp.presentation.common.UiState
@@ -67,7 +66,6 @@ class MovieListActivity : AppCompatActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.state.collect { state ->
-                    // Set default visibility
                     binding.progressBar.visibility = View.GONE
                     binding.btnRetry.visibility = View.GONE
                     binding.recyclerView.visibility = View.GONE
@@ -92,32 +90,8 @@ class MovieListActivity : AppCompatActivity() {
             }
         }
         binding.btnRetry.setOnClickListener {
-            // Re-trigger the data load by resetting the filter state
             viewModel.setFilter(binding.spinnerFilter.selectedItemPosition == 1)
         }
-
-        /* lifecycleScope.launchWhenStarted {
-             viewModel.state.collect { state ->
-                 when (state) {
-                     UiState.Loading -> {
-                         binding.progressBar.visibility = View.VISIBLE
-                         binding.btnRetry.visibility = View.GONE
-                     }
-                     is UiState.Success -> {
-                         binding.progressBar.visibility = View.GONE
-                         adapter.submitList(state.data)
-                     }
-                     is UiState.Error -> {
-                         binding.progressBar.visibility = View.GONE
-                         binding.btnRetry.visibility = View.VISIBLE
-                     }
-                 }
-             }
-         }
-
-         binding.btnRetry.setOnClickListener { viewModel.loadMovies() }
-         viewModel.loadMovies()
-     }*/
     }
 
 }

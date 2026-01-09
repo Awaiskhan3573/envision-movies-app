@@ -31,10 +31,9 @@ class MovieDetailScreen : AppCompatActivity() {
             txtDescription.text = movie.description
 
             imgPoster.load(movie.image) {
-                // You can add optional transformations here
                 crossfade(true)
-                placeholder(R.drawable.ic_launcher_background) // Optional: show a placeholder while loading
-                error(R.drawable.ic_launcher_background) // Optional: show an error image if loading fails
+                placeholder(R.drawable.ic_launcher_background)
+                error(R.drawable.ic_launcher_background)
             }
         }
 

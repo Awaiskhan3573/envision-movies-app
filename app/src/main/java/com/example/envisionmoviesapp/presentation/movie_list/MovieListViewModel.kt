@@ -12,9 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -25,14 +23,13 @@ class MovieListViewModel @Inject constructor(
     private val repository: MovieRepository
 ) : ViewModel() {
 
-    private val _filterState = MutableStateFlow(false) // false = all, true = favorites
+    private val _filterState = MutableStateFlow(false)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<UiState<List<Movie>>> = _filterState.flatMapLatest { favoritesOnly ->
         val sourceFlow = if (favoritesOnly) {
             repository.getFavorites()
         } else {
-            // Now we just collect the flow from getMovies()
             repository.getMovies()
         }
 
@@ -46,11 +43,10 @@ class MovieListViewModel @Inject constructor(
         initialValue = UiState.Loading
     )
 
-    // SIMPLIFIED: toggleFavorite no longer needs to reload anything
+
     fun toggleFavorite(movie: Movie) {
         viewModelScope.launch(Dispatchers.IO) {
             repository.toggleFavorite(movie)
-            // REMOVED: No need to call loadMovies() anymore!
         }
     }
 
@@ -59,45 +55,3 @@ class MovieListViewModel @Inject constructor(
     }
 }
 
-
-/*
-@HiltViewModel
-class MovieListViewModel @Inject constructor(
-    private val repository: MovieRepository
-) : ViewModel() {
-
-    private val _state =
-        MutableStateFlow<UiState<List<Movie>>>(UiState.Loading)
-    val state: StateFlow<UiState<List<Movie>>> = _state
-
-    private var showFavoritesOnly = false
-
-
-    fun loadMovies() {
-        viewModelScope.launch {
-            _state.value = UiState.Loading
-            try {
-                val data = if (showFavoritesOnly) {
-                    repository.getFavorites().first()
-                } else {
-                    repository.getMovies()
-                }
-                _state.value = UiState.Success(data)
-            } catch (e: Exception) {
-                _state.value = UiState.Error(e.message)
-            }
-        }
-    }
-
-    fun toggleFavorite(movie: Movie) {
-        viewModelScope.launch {
-            repository.toggleFavorite(movie)
-            loadMovies()
-        }
-    }
-
-    fun setFilter(favoritesOnly: Boolean) {
-        showFavoritesOnly = favoritesOnly
-        loadMovies()
-    }
-}*/
